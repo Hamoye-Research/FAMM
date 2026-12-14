@@ -330,10 +330,13 @@ def enrich(rows, chunk=2000):
         return
     try:
         reserves = forest_reserves()
-        ids = reserves.aggregate_array("WDPAID").getInfo()
+        # WDPA's identifier field is SITE_ID (formerly WDPAID).
+        ids = reserves.aggregate_array("SITE_ID").getInfo()
         names = reserves.aggregate_array("NAME").getInfo()
+        if not ids:
+            raise RuntimeError("no forest reserves matched the WDPA filter")
         reserve_names = {int(i): n for i, n in zip(ids, names)}
-        layers = (reserves.reduceToImage(["WDPAID"], ee.Reducer.first()).rename("wdpaid")
+        layers = (reserves.reduceToImage(["SITE_ID"], ee.Reducer.first()).rename("wdpaid")
                   .addBands(rivers().distance(RIVER_SEARCH_M, 10).rename("river_m")))
         for start in range(0, len(rows), chunk):
             part = rows[start:start + chunk]

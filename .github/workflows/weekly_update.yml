@@ -1,8 +1,10 @@
-name: Weekly ASM Detection
+name: Monthly ASM Detection
 
 on:
   schedule:
-    - cron: "0 20 * * 6"    # 8 PM UTC = 9 PM WAT, every Saturday
+    # 12:00 UTC (12:00 in Ghana) on the 2nd of each month. Earth Engine's free
+    # compute allowance resets on the 1st, and one full-country run uses most of it.
+    - cron: "0 12 2 * *"
   workflow_dispatch:
     inputs:
       regions:
