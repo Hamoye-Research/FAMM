@@ -18,7 +18,7 @@ ASSETS = Path(__file__).resolve().parent / "assets"
 # Detections are published by the pipeline in the public FAMM repo. A local
 # folder (FAMM_DETECTIONS_DIR) is used instead when set, for previews.
 DATA_URL = os.environ.get("FAMM_DATA_URL",
-                          "https://raw.githubusercontent.com/projects-hamoye-org/FAMM/main/data")
+                          "https://raw.githubusercontent.com/Hamoye-Research/FAMM/main/data")
 _local = os.environ.get("FAMM_DETECTIONS_DIR")
 LOCAL_DIR = Path(_local).parent if _local else None
 
