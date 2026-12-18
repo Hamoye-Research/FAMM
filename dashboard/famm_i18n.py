@@ -12,6 +12,9 @@ EN = {
     "region": "Region",
     "district": "District",
     "all_regions": "All regions",
+    "south_west": "South-western Ghana",
+    "region_note": ("FAMM was developed and tested in south-western Ghana. "
+                    "Results for other regions are exploratory."),
     "all_districts": "All districts",
     "date": "Date",
     "date_range": "Date range",

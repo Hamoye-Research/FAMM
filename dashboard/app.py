@@ -95,8 +95,15 @@ def admin_names():
     return regions, districts.sort_values("name")
 
 
+# The regions covering the paper's study area (99% of it), offered as one choice.
+SOUTH_WEST = "south_west"
+SOUTH_WEST_REGIONS = ["Western Region", "Western North Region", "Central Region", "Ashanti Region"]
+
+
 def filter_region(df, region):
-    return df if region is None or df.empty else df[df["region"] == region]
+    if region is None or df.empty:
+        return df
+    return df[df["region"].isin(SOUTH_WEST_REGIONS if region == SOUTH_WEST else [region])]
 
 
 # ── Display helpers ──────────────────────────────────────────────────────────
@@ -252,8 +259,10 @@ all_regions, all_districts = admin_names()
 with st.sidebar:
     lang = st.radio("Language / Kasa", list(LANGUAGES), format_func=lambda k: LANGUAGES[k][0], horizontal=True)
     t = translator(lang)
-    region = st.selectbox(t("region"), [None] + all_regions,
-                          format_func=lambda r: t("all_regions") if r is None else r)
+    region = st.selectbox(t("region"), [SOUTH_WEST, None] + all_regions,
+                          format_func=lambda r: {SOUTH_WEST: t("south_west"), None: t("all_regions")}.get(r, r))
+    if region != SOUTH_WEST and region not in SOUTH_WEST_REGIONS:
+        st.caption(t("region_note"))
     tiers = st.pills(t("alert_levels_shown"), D.TIERS, selection_mode="multi", default=["HIGH"],
                      help=t("alert_levels_shown_help"))
     if not tiers:
@@ -372,6 +381,9 @@ with tab_30:
             fig = go.Figure(go.Bar(x=top.values, y=top.index, orientation="h", marker_color=ACCENT,
                                    hovertemplate="%{y}: %{x}<extra></extra>"))
             fig = plot_layout(fig, 520)
+            # Room for the longest name; automatic margins measure before the web font loads.
+            fig.update_layout(margin_l=12 + 7 * max(len(name) for name in top.index))
+            fig.update_yaxes(automargin=False)
             fig.update_xaxes(title_text=t("sites_axis"))
             st.plotly_chart(fig, width="stretch", config={"displaylogo": False})
     heading(t("weekly_trend"), t("weekly_trend_help"))
@@ -451,7 +463,7 @@ with tab_hist:
     c1, c2, _ = st.columns([1.4, 1.2, 1.2])
     picked = c1.date_input(t("date_range"), (first, last_date), min_value=first, max_value=last_date)
     start, end = picked if isinstance(picked, tuple) and len(picked) == 2 else (first, last_date)
-    district_opts = all_districts if region is None else all_districts[all_districts["region"] == region]
+    district_opts = filter_region(all_districts, region)
     district = c2.selectbox(t("district"), [None] + district_opts["name"].tolist(),
                             format_func=lambda d: t("all_districts") if d is None else d)
     hist = df[(df["date"] >= start) & (df["date"] <= end)]
