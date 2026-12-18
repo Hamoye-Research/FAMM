@@ -353,12 +353,14 @@ with tab_30:
         if d30.empty:
             st.info(t("no_rows"))
         else:
-            grid = (d30.assign(glat=(d30["lat"] / 0.01).round() * 0.01, glon=(d30["lon"] / 0.01).round() * 0.01)
-                    .groupby(["glat", "glon"])["confidence"].sum().reset_index())
-            fig = go.Figure(go.Densitymap(lat=grid["glat"], lon=grid["glon"], z=grid["confidence"], radius=22,
-                                          colorscale=[[0, "rgba(45,212,191,0)"], [0.25, "#2dd4bf"],
-                                                      [0.6, "#ffa62b"], [1, "#ff4d5e"]],
-                                          showscale=False, hoverinfo="skip"))
+            cells, squares = D.hotspot_grid(d30)
+            fig = go.Figure(go.Choroplethmap(
+                geojson=squares, locations=cells["cell"], z=cells["n"], zmin=0,
+                zmax=max(cells["n"].quantile(0.99), 1),
+                colorscale=[[0, "rgba(45,212,191,0.10)"], [0.35, "rgba(45,212,191,0.65)"],
+                            [0.65, "rgba(255,166,43,0.85)"], [1, "rgba(255,77,94,0.95)"]],
+                marker_line_width=0, showscale=False,
+                hovertemplate=t("detections") + ": %{z}<extra></extra>"))
             center, zoom = view_for(d30["lat"].values, d30["lon"].values)
             st.plotly_chart(style_map(fig, center, zoom, "dark",
                                       [(overlay("regions"), "rgba(255,255,255,0.35)", 1)], 520),

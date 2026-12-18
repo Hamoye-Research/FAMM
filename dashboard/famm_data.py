@@ -87,6 +87,22 @@ def load_rivers():
     return json.loads(raw) if raw else None
 
 
+# ── Hotspots ─────────────────────────────────────────────────────────────────
+def hotspot_grid(df, size=0.1):
+    """Detections per grid square (0.1 degrees, about 11 km), with the squares as GeoJSON."""
+    cells = (pd.DataFrame({"x": np.floor(df["lon"] / size).astype(int),
+                           "y": np.floor(df["lat"] / size).astype(int)})
+             .groupby(["x", "y"]).size().reset_index(name="n"))
+    cells["cell"] = cells["x"].astype(str) + "_" + cells["y"].astype(str)
+    features = []
+    for x, y, cell in zip(cells["x"].tolist(), cells["y"].tolist(), cells["cell"]):
+        w, s, e, n = (round(v * size, 6) for v in (x, y, x + 1, y + 1))
+        features.append({"type": "Feature", "id": cell, "properties": {},
+                         "geometry": {"type": "Polygon",
+                                      "coordinates": [[[w, s], [e, s], [e, n], [w, n], [w, s]]]}})
+    return cells, {"type": "FeatureCollection", "features": features}
+
+
 # ── Sites ────────────────────────────────────────────────────────────────────
 def _cluster(lon, lat):
     """Single-linkage clustering of points within LINK_M, via a grid hash."""

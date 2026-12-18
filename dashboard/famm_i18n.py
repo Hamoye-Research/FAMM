@@ -77,7 +77,8 @@ EN = {
     "none": "None",
 
     "hotspots": "Hotspots",
-    "hotspots_help": "Brighter areas have more, and more confident, detections.",
+    "hotspots_help": ("Detections in each square of about 11 km. Red squares have the most. "
+                      "Compared with the rest of the area shown."),
     "top_districts": "Districts with most sites",
     "sites_axis": "Sites",
     "weekly_trend": "Detections per weekly scan, past 6 months",
